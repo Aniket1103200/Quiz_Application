@@ -21,8 +21,8 @@ public class LoginRequestDto {
 	@Email(message = "valid email required")
 	@NotNull(message = "email cant be null !")
 	private String email;
-	@NotBlank(message = "name required")
-	@Pattern(regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$\r\n",message = "Minimum 8 character required in which atleast 1 uppercase, 1 lowercase, 1 digit, 1 special char should be present")
+	// the strength rule is checked at registration; login only needs a non-empty password
+	@NotBlank(message = "password required")
 	@NotNull(message = "password cant be null !")
 	private String password;
 }

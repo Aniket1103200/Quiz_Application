@@ -13,7 +13,15 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@NoArgsConstructor
+@AllArgsConstructor
+@Getter
+@Setter
 public class RegisterUserRequestDto {
 	
 	@NotBlank(message = "name required")
@@ -24,7 +32,7 @@ public class RegisterUserRequestDto {
 	@NotNull(message = "email cant be null !")
 	private String email;
 	@NotBlank(message = "password required")
-	@Pattern(regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$\r\n",message = "Minimum 8 character required in which atleast 1 uppercase, 1 lowercase, 1 digit, 1 special char should be present")
+	@Pattern(regexp = "^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$",message = "Minimum 8 character required in which atleast 1 uppercase, 1 lowercase, 1 digit, 1 special char should be present")
 	@NotNull(message = "password cant be null!")
 	private String password;
 	

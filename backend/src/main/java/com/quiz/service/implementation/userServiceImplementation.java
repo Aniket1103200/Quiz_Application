@@ -35,9 +35,13 @@ public class userServiceImplementation implements UserService {
 	
 	@Override
 	public ResponseEntity<ApiResponse<UserResponseDto>> registerUser  (RegisterUserRequestDto newUser) {
-		// TODO Auto-generated method stub
-		User myNewUser= mapper.map(newUser, User.class); 
-		 
+		if (myDao.findByEmail(newUser.getEmail()).isPresent()) {
+			throw new QuizApplicationException("Email already registered !!");
+		}
+		User myNewUser= mapper.map(newUser, User.class);
+		// never store the plain password, only its BCrypt hash
+		myNewUser.setPassword(myEncoder.encode(newUser.getPassword()));
+
 	User user=myDao.save(myNewUser);
 	UserResponseDto responseDto=mapper.map(user, UserResponseDto.class);
 	
@@ -48,7 +52,6 @@ public class userServiceImplementation implements UserService {
 
 	@Override
 	public ResponseEntity<ApiResponse<UserResponseDto>> LoginUser(LoginRequestDto data) {
-		// TODO Auto-generated method stub
 	User user=	myDao.findByEmail(data.getEmail()).orElseThrow(()->new ResourceNotFoundException("Email not registered !!"));
 	if(!myEncoder.matches(data.getPassword(), user.getPassword()))
 	{
@@ -64,10 +67,13 @@ public class userServiceImplementation implements UserService {
 
 	@Override
 	public ResponseEntity<ApiResponse<UserResponseDto>> updateUser(RegisterUserRequestDto user, long id) {
-		// TODO Auto-generated method stub
 		User myUser=	myDao.findById(id).orElseThrow(()->new ResourceNotFoundException("InValid ID !!"));
+		myDao.findByEmail(user.getEmail())
+			.filter(other -> !other.getId().equals(myUser.getId()))
+			.ifPresent(other -> { throw new QuizApplicationException("Email already registered !!"); });
 		User modifyUser=mapper.map(user,User.class);
 		modifyUser.setId(id);
+		modifyUser.setPassword(myEncoder.encode(user.getPassword()));
 		myDao.save(modifyUser);
 		UserResponseDto userDto=mapper.map(modifyUser, UserResponseDto.class);
 		ApiResponse<UserResponseDto> response=ResponseUtils.createSuccessResponse(userDto, "Successfully updated !!");
